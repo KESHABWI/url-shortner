@@ -98,9 +98,10 @@ DATABASES = {
 }
 
 # Use Vercel Postgres if available
-if 'POSTGRES_URL' in os.environ:
+if any(env in os.environ for env in ['POSTGRES_URL', 'DATABASE_URL', 'PRISMA_DATABASE_URL']):
+    db_url = os.environ.get('POSTGRES_URL') or os.environ.get('DATABASE_URL') or os.environ.get('PRISMA_DATABASE_URL')
     DATABASES['default'] = dj_database_url.config(
-        default=os.environ.get('POSTGRES_URL'),
+        default=db_url,
         conn_max_age=600,
         ssl_require=True
     )
